@@ -1,5 +1,7 @@
 # Speed Rede Neutra — contexto para o Claude
 
+@~/speed-padroes/PADROES.md
+
 Portal do parceiro da rede neutra da Speed Fibra. Visão geral, como rodar e o que falta estão no README.
 
 - Monorepo npm workspaces: `apps/api` (Hono + Drizzle + Postgres) e `apps/web` (React + Vite).
