@@ -34,13 +34,13 @@ const webAccessClosedSchema = z.object({ encerrado: z.boolean() });
 
 const startedSchema = z.object({ operacaoId: z.string().min(1), estado });
 
-/** Erro de negócio devolvido pela Wiki (409/422: login_de_outro_parceiro, fatura_em_aberto...). */
+/** Erro de negócio devolvido pela Wiki ou pelo Speed Core (409/422: login_de_outro_parceiro, fatura_em_aberto...). */
 export class OperationRefused extends Error {
   constructor(
     public readonly code: string,
     public readonly status: number,
   ) {
-    super(`Wiki recusou a operação: ${code}`);
+    super(`Operação recusada: ${code}`);
   }
 }
 

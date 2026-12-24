@@ -40,6 +40,20 @@ puxa o ramo em checkout. Disco em 71%. Há `.env.bak` e `.env.save` não version
 
 ---
 
+## Página do roteador direto no Speed Core — 2026-12-24 (card D-0915; `docs/CONTRATO-SPEED-CORE-PAGINA-ONU.md`)
+
+**Em andamento:** código pronto no ramo `portal/pagina-onu-core`, **desligado** (`WEB_ACCESS_MODE=wiki`). Não está no ar nem
+validado. Prazo: 2027-01-04, quando as ONUs da rede neutra começam a sair do ACS do OLTCloud e o botão atual para nelas.
+
+**Próximo passo exato:** esperar o Speed Core ligar a página (a ordem está no `ONDE_PAREI.md` do repo `speed-core`) e então
+seguir "Ligar" no contrato.
+
+**Defeito antigo achado no caminho, não corrigido (card D-0957):** a Wiki pode devolver uma etapa em `sem_confirmacao`, que o
+`snapshotSchema` (`integrations/wiki-actions.ts`) não aceita. O bloqueio ou desbloqueio fica "executando" para sempre no
+portal, e o cliente não aceita outra operação do mesmo tipo.
+
+---
+
 ## Queda de 2026-11-05 a 2026-11-09 e correções — atualizado em 2026-12-24
 
 **O que houve (fonte: comentários nos commits):** o Postgres parou e não voltou sozinho (sem `restart:`), a API

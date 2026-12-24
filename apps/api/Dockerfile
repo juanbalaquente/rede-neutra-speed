@@ -15,6 +15,9 @@ COPY apps/api/package.json apps/api/
 RUN npm ci -w apps/api --omit=dev --include-workspace-root=false
 COPY --from=build /app/apps/api/dist apps/api/dist
 COPY apps/api/drizzle apps/api/drizzle
+# Raiz pública do certificado interno do Speed Core (10.1.12.22), que não é de autoridade conhecida. Não é segredo.
+COPY deploy/speed-core-raiz.crt /etc/ssl/speed-core-raiz.crt
+ENV NODE_EXTRA_CA_CERTS=/etc/ssl/speed-core-raiz.crt
 WORKDIR /app/apps/api
 EXPOSE 3001
 # O seed é idempotente: cria planos e admin só se faltarem.

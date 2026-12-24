@@ -203,6 +203,15 @@ const ACESSO_WEB_REFUSAL: Record<string, string> = {
   muitas_sessoes_abertas: "Há muitas sessões abertas agora. Tente de novo em alguns minutos.",
   fonte_indisponivel: "O sistema da Speed não respondeu. Tente de novo.",
   acesso_web_desligado: "A abertura da página do roteador está desligada pela Speed no momento.",
+  // Só no caminho do Speed Core (WEB_ACCESS_MODE=core).
+  situacao_nao_confirmada: "Não deu para confirmar se o cliente está bloqueado. Tente de novo em instantes.",
+  onu_nao_atendeu: "A ONU não atendeu agora. Confira se ela está ligada e tente de novo em alguns minutos.",
+  pagina_em_uso: "A equipe da Speed está com a página desse roteador aberta. Tente de novo em alguns minutos.",
+  onu_ocupada: "A página desse roteador está sendo aberta ou encerrada agora. Tente de novo em 1 minuto.",
+  onu_so_leitura: "Esse equipamento não está liberado para o acesso pelo portal. Fale com a Speed.",
+  onu_fora_da_rede_neutra: "O cadastro dessa ONU na Speed não está como rede neutra. Fale com a Speed.",
+  onu_ambigua: "Há mais de uma ONU com o login desse cliente na Speed. Fale com a Speed.",
+  onu_de_outro_cliente: "A ONU cadastrada para esse cliente está conectada com o login de outro. Fale com a Speed.",
 };
 const ACESSO_WEB_STATUS = new Set<number>([403, 404, 429, 502, 503]);
 
@@ -237,6 +246,8 @@ export async function openWebAccess(db: Db, svc: CustomerActions, user: SessionU
       throw webAccessRefusal(e);
     }
     if (e instanceof IntegrationError) {
+      // O motivo (código do outro sistema ou da rede) só fica aqui: a tela recebe um texto geral, e o log de chamadas só tem o status.
+      console.error("[acesso-web] abrir:", e.message);
       await recordAudit(db, { ...base, action: "cliente.acesso_web_falhou", data: { login } });
       throw new AppError(502, "acesso_web_falhou", "Não deu para abrir a página agora. Tente de novo.");
     }
@@ -256,7 +267,10 @@ export async function closeWebAccess(db: Db, svc: CustomerActions, user: Session
     return done;
   } catch (e) {
     if (e instanceof OperationRefused) throw webAccessRefusal(e);
-    if (e instanceof IntegrationError) throw new AppError(502, "acesso_web_falhou", "Não deu para encerrar agora. Tente de novo ou aguarde os 15 minutos.");
+    if (e instanceof IntegrationError) {
+      console.error("[acesso-web] encerrar:", e.message);
+      throw new AppError(502, "acesso_web_falhou", "Não deu para encerrar agora. Tente de novo ou aguarde os 15 minutos.");
+    }
     throw e;
   }
 }

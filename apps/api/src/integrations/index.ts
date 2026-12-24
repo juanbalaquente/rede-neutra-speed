@@ -12,6 +12,7 @@ import { MockContractService } from "./mock-contracts.js";
 import type { ActivationService, ClientStatusService, ContractService, CustomerActions, Integrations, NetworkMap, TicketService } from "./types.js";
 import { WikiNetworkMap } from "./wiki.js";
 import { WikiActivationService } from "./wiki-activation.js";
+import { CoreWebAccessActions, SpeedCoreWebAccess } from "./speed-core.js";
 import { WikiCustomerActions } from "./wiki-actions.js";
 import { WikiTicketService } from "./wiki-tickets.js";
 import { WikiClientStatus } from "./wiki-client-status.js";
@@ -32,15 +33,29 @@ function createActivation(config: Config, log: ApiCallLogger): ActivationService
  */
 const WIFI_TIMEOUT_MS = 75_000;
 
-/** Página da ONU: a Wiki pede ao menos 90 s (grava a senha na ONU, cerca de 1 min). Fica abaixo do proxy_read_timeout do nginx (110 s). */
+/** Página da ONU: a Wiki pede ao menos 90 s (grava a senha na ONU, cerca de 1 min). Fica abaixo do proxy_read_timeout do nginx (125 s). */
 const WEB_ACCESS_TIMEOUT_MS = 95_000;
+
+/**
+ * A mesma página pelo Speed Core: medido em cerca de 3 s, e perto de 60 s no pior caso. Quando ele manda para a Wiki
+ * (onu_sem_acs, login_desconhecido) responde na hora, antes de tocar na ONU, então os dois tempos não se somam.
+ */
+const CORE_TIMEOUT_MS = 75_000;
+
+/** Conferência do bloqueio, antes de pedir a página. A Wiki espera até 15 s pelo OLTCloud antes de responder. Somada aos 95 s da Wiki, fica abaixo dos 125 s do nginx. */
+const BLOCK_CHECK_TIMEOUT_MS = 20_000;
 
 function createActions(config: Config, log: ApiCallLogger): CustomerActions | undefined {
   if (config.AUTOMATION_MODE === "off") return undefined;
   if (config.AUTOMATION_MODE === "mock") return new MockCustomerActions();
   const missing = (["WIKI_BASE_URL", "WIKI_WRITE_KEY"] as const).filter((k) => !config[k]);
   if (missing.length) throw new Error(`AUTOMATION_MODE=wiki sem: ${missing.join(", ")}`);
-  return new WikiCustomerActions(createHttp("wiki", log), config.WIKI_BASE_URL!, config.WIKI_WRITE_KEY!, createHttp("wiki", log, WIFI_TIMEOUT_MS), createHttp("wiki", log, WEB_ACCESS_TIMEOUT_MS));
+  const wiki = new WikiCustomerActions(createHttp("wiki", log), config.WIKI_BASE_URL!, config.WIKI_WRITE_KEY!, createHttp("wiki", log, WIFI_TIMEOUT_MS), createHttp("wiki", log, WEB_ACCESS_TIMEOUT_MS));
+  if (config.WEB_ACCESS_MODE === "wiki") return wiki;
+  const coreMissing = (["SPEED_CORE_URL", "SPEED_CORE_TOKEN", "WIKI_API_KEY"] as const).filter((k) => !config[k]);
+  if (coreMissing.length) throw new Error(`WEB_ACCESS_MODE=core sem: ${coreMissing.join(", ")}`);
+  const core = new SpeedCoreWebAccess(createHttp("speed-core", log, CORE_TIMEOUT_MS), config.SPEED_CORE_URL!, config.SPEED_CORE_TOKEN!);
+  return new CoreWebAccessActions(wiki, core, new WikiClientStatus(createHttp("wiki", log, BLOCK_CHECK_TIMEOUT_MS), config.WIKI_BASE_URL!, config.WIKI_API_KEY!));
 }
 
 function createTickets(config: Config, log: ApiCallLogger): TicketService | undefined {

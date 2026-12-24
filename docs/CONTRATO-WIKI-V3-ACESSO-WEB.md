@@ -1,5 +1,7 @@
 # Rota da Wiki: abrir a página do roteador (30 out 2026)
 
+**Desde 2026-12-24 há um caminho novo, direto no Speed Core** (`CONTRATO-SPEED-CORE-PAGINA-ONU.md`), que liga com `WEB_ACCESS_MODE=core`. Com ele ligado, esta rota só atende a ONU que ainda está no ACS do OLTCloud.
+
 **Estado:** a rota está em produção na Wiki, em `https://roteador.spdlink.com.br` (certificado ok), e funcionou pelo portal com um login `-JHV` real (seção abaixo). Só EG8145V5 (bancada) e HG8145V5 (33766-JHV) foram testados; os outros modelos, não.
 
 Regras comuns do `CONTRATO-WIKI-V3-CLIENTES.md`: prefixo `/proxy/redeneutra/v3`, chave de escrita `X-RedeNeutra-Write-Key`, `X-RedeNeutra-Partner`, login PPPoE como chave.
@@ -58,6 +60,6 @@ Rotas `POST` e `DELETE /installations/:id/acesso-web`, para atendente e supervis
 
 - **O link só atravessa o portal:** não vai para banco, auditoria nem log, e a resposta sai com `Cache-Control: no-store`. A auditoria guarda quem abriu e até quando vale (`cliente.acesso_web_aberto`, `_recusado`, `_falhou`, `_encerrado`). O `api_call_log` só registra o endereço do pedido, que não leva o token.
 - **Sem repetição automática:** POST não é repetido pelo `http.ts`.
-- **Tempos:** 95 s da API até a Wiki, 110 s no nginx. O nginx precisa ser sempre maior que a API.
+- **Tempos:** 95 s da API até a Wiki, 125 s no nginx. O nginx precisa ser sempre maior que a API.
 - **Aba nova:** a resposta pode levar 1 minuto, e abrir a aba depois dela faria o navegador bloquear o pop-up. A aba nasce no clique com "Abrindo…", recebe o link quando ele chega e fecha se houver recusa. Se o navegador bloquear mesmo assim, a tela mostra o botão "Abrir agora", que usa o link uma vez e o descarta.
 - **Confirmação:** o botão mostra os avisos antes de abrir, porque a primeira abertura pode invalidar a senha da etiqueta.

@@ -33,6 +33,15 @@ const envSchema = z.object({
   CLIENT_STATUS_MODE: z.enum(["off", "mock", "wiki"]).default("off"),
   /** Criação do contrato no Voalle pela Wiki (ESCRITA em produção). off = desligada (padrão; o contrato é informado à mão); mock; wiki = rota /proxy/redeneutra/v3/contratos, só com validação do Juan. */
   CONTRACT_MODE: z.enum(["off", "mock", "wiki"]).default("off"),
+  /**
+   * Quem abre a página da ONU do cliente. wiki = a Wiki (padrão, e a volta atrás); core = o Speed Core direto, com a Wiki só
+   * para a ONU que ainda não está nele. Só vale com AUTOMATION_MODE=wiki.
+   */
+  WEB_ACCESS_MODE: z.enum(["wiki", "core"]).default("wiki"),
+  /** Base do Speed Core, sem o /api. Só https: o token vai no header. */
+  SPEED_CORE_URL: z.string().url().startsWith("https://").optional(),
+  /** Token de serviço do Speed Core, que só abre e fecha a página da ONU da rede neutra. */
+  SPEED_CORE_TOKEN: z.string().optional(),
   /** Chave de escrita da Wiki (X-RedeNeutra-Write-Key), separada da de leitura. */
   WIKI_WRITE_KEY: z.string().optional(),
   /** Pasta das fotos de campo. Em produção é um volume do Docker (entra no backup). */
