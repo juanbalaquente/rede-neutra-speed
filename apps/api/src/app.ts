@@ -4,6 +4,7 @@ import { bodyLimit } from "hono/body-limit";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { z } from "zod";
 import { hashPassword, isStrongPassword, verifyPassword } from "./auth/password.js";
+import { soDoPortal } from "./auth/origem.js";
 import { SESSION_COOKIE, signMfaChallenge, signSession, verifyMfaChallenge, verifySession, type Role, type SessionUser } from "./auth/session.js";
 import type { Config } from "./config.js";
 import type { Db } from "./db/client.js";
@@ -104,6 +105,8 @@ export function createApp({ db, config, integrations, photoStorage, now, cepLook
     console.error(err);
     return c.json({ error: "erro_interno", message: "Erro interno." }, 500);
   });
+
+  app.use("*", soDoPortal);
 
   /** Valida a sessão e recarrega usuário e parceiro do banco a cada requisição. */
   const requireUser: MiddlewareHandler<Env> = async (c, next) => {
